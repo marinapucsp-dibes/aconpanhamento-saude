@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Saúde"/>
+<title>Acompanhamento Clínico</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@500;700&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:#f0f5fa;font-family:'DM Sans',sans-serif;min-height:100vh;}
+  .header{background:linear-gradient(135deg,#1a3a5c 0%,#2d6a9f 100%);padding:24px 20px 64px;position:relative;overflow:hidden;}
+  .header::before{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.06);}
+  .header::after{content:'';position:absolute;right:40px;bottom:-20px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.04);}
+  .header-sub{font-size:11px;color:rgba(255,255,255,0.55);letter-spacing:3px;text-transform:uppercase;margin-bottom:6px;}
+  .header-title{font-size:22px;font-weight:700;color:#fff;line-height:1.2;}
+  .header-title span{color:#7ec8f4;}
+  .header-count{font-size:12px;color:rgba(255,255,255,0.5);margin-top:6px;}
+  .tabs{display:flex;background:#fff;margin:-32px 16px 0;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,0.10);overflow:hidden;position:relative;z-index:10;}
+  .tab{flex:1;padding:15px 0;border:none;cursor:pointer;font-weight:700;font-size:13px;font-family:'DM Sans',sans-serif;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px;}
+  .tab.active{background:#4a7fa5;color:#fff;}
+  .tab.inactive{background:#fff;color:#8fa3b8;}
+  .content{padding:20px 16px 60px;}
+  .card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+  .card-label{font-size:12px;color:#7a8fa6;font-weight:600;margin-bottom:12px;letter-spacing:1px;text-transform:uppercase;}
+  .chip-group{display:flex;gap:8px;flex-wrap:wrap;}
+  .chip{padding:8px 16px;border-radius:20px;border:2px solid #dde6ef;background:#fff;color:#5a7a95;font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;}
+  .chip.active{background:#4a7fa5;border-color:#4a7fa5;color:#fff;}
+  .chip-sm{padding:7px 12px;font-size:12px;}
+  .spo2-input{width:100%;padding:12px;border-radius:12px;font-size:26px;font-family:'DM Mono',monospace;font-weight:700;border:2px solid #dde6ef;outline:none;text-align:center;color:#4a7fa5;transition:color .2s;}
+  .spo2-row{display:flex;align-items:center;gap:12px;}
+  .spo2-pct{font-size:22px;font-weight:800;min-width:30px;transition:color .2s;}
+  .spo2-status{margin-top:8px;font-size:12px;font-weight:600;text-align:center;}
+  .pain-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .pain-label{font-size:13px;color:#7a8fa6;font-weight:500;}
+  .pain-badge{font-weight:700;font-size:15px;border-radius:8px;padding:2px 12px;font-family:'DM Mono',monospace;transition:all .2s;}
+  .pain-nums{display:flex;gap:3px;margin-bottom:16px;}
+  .pain-btn{flex:1;height:32px;border:none;border-radius:6px;cursor:pointer;font-weight:700;font-size:10px;transition:all .15s;color:#8fa3b8;background:#f0f4f8;}
+  .pain-btn.active-0{background:#4a7fa5;color:#fff;}
+  .pain-btn.active-green{background:#27ae60;color:#fff;}
+  .pain-btn.active-yellow{background:#f39c12;color:#fff;}
+  .pain-btn.active-red{background:#e74c3c;color:#fff;}
+  .obs-input{width:100%;padding:10px 12px;border-radius:10px;border:2px solid #dde6ef;font-family:'DM Sans',sans-serif;font-size:14px;color:#3a5a7a;resize:none;outline:none;}
+  .save-btn{width:100%;padding:16px;border-radius:16px;border:none;font-size:16px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .save-btn.ready{background:linear-gradient(135deg,#2d6a9f,#1a3a5c);color:#fff;box-shadow:0 4px 16px rgba(45,106,159,0.35);}
+  .save-btn.disabled{background:#dde6ef;color:#a0b4c8;cursor:not-allowed;}
+  .hora-card{display:flex;align-items:center;gap:10px;}
+  .hora-sub{font-size:11px;color:#a0b4c8;font-weight:500;margin-bottom:2px;}
+  .hora-time{font-size:15px;font-weight:700;color:#2d4a62;font-family:'DM Mono',monospace;}
+  .rec-card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+  .rec-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+  .rec-time{font-size:13px;font-weight:700;color:#1a3a5c;font-family:'DM Mono',monospace;}
+  .rec-tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
+  .tag{font-size:11px;font-weight:600;border-radius:8px;padding:2px 8px;}
+  .tag-blue{background:#e8f4fd;color:#2d6a9f;}
+  .tag-purple{background:#f0eafa;color:#6a2d9f;}
+  .del-btn{background:#fde8e8;border:none;border-radius:8px;padding:4px 10px;color:#c0392b;font-size:12px;cursor:pointer;font-weight:600;}
+  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+  .metric{border-radius:10px;padding:10px 12px;}
+  .metric-blue{background:#f5faff;}
+  .metric-red{background:#fff5f5;}
+  .metric-lbl{font-size:10px;color:#8fa3b8;font-weight:600;margin-bottom:2px;}
+  .metric-val{font-size:20px;font-weight:800;font-family:'DM Mono',monospace;}
+  .metric-val-sm{font-size:13px;font-weight:700;color:#2d4a62;}
+  .obs-display{background:#f9f9fb;border-radius:10px;padding:10px 12px;font-size:13px;color:#5a7a95;}
+  .empty{text-align:center;padding:60px 20px;color:#a0b4c8;font-size:15px;}
+  .empty-icon{font-size:48px;margin-bottom:12px;}
+  .clear-btn{width:100%;padding:12px;border-radius:12px;border:2px solid #fde8e8;background:#fff;color:#c0392b;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:4px;}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-sub">Monitor de Saúde</div>
+  <div class="header-title">Acompanhamento<br><span>Clínico</span></div>
+  <div class="header-count" id="count-label">0 registros salvos</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" id="tab-form" onclick="switchTab('form')">➕ Novo Registro</button>
+  <button class="tab inactive" id="tab-hist" onclick="switchTab('history')">📋 Histórico</button>
+</div>
+
+<div class="content">
+
+  <!-- FORM -->
+  <div id="view-form">
+
+    <!-- Hora -->
+    <div class="card hora-card">
+      <span style="font-size:20px">🕐</span>
+      <div>
+        <div class="hora-sub">HORA DO REGISTRO</div>
+        <div class="hora-time" id="current-time">--</div>
+      </div>
+    </div>
+
+    <!-- Situação -->
+    <div class="card">
+      <div class="card-label">Situação</div>
+      <div class="chip-group" id="grp-situacao">
+        <button class="chip" onclick="selectChip('situacao','Repouso',this)">🛌 Repouso</button>
+        <button class="chip" onclick="selectChip('situacao','Movimento',this)">🚶 Movimento</button>
+      </div>
+    </div>
+
+    <!-- Posição -->
+    <div class="card">
+      <div class="card-label">Posição</div>
+      <div class="chip-group" id="grp-posicao">
+        <button class="chip" onclick="selectChip('posicao','Sentada',this)">🪑 Sentada</button>
+        <button class="chip" onclick="selectChip('posicao','Deitada',this)">🛏️ Deitada</button>
+      </div>
+    </div>
+
+    <!-- SpO2 -->
+    <div class="card">
+      <div class="card-label">🩸 Saturação SpO₂ (%)</div>
+      <div class="spo2-row">
+        <input class="spo2-input" type="number" min="50" max="100" placeholder="ex: 98" id="spo2-input" oninput="updateSpo2(this.value)"/>
+        <div class="spo2-pct" id="spo2-pct" style="color:#4a7fa5">%</div>
+      </div>
+      <div class="spo2-status hidden" id="spo2-status"></div>
+    </div>
+
+    <!-- Dores -->
+    <div class="card">
+      <div class="card-label">💢 Intensidade da Dor</div>
+
+      <div class="pain-row">
+        <span class="pain-label">❤️ Dor no Peito</span>
+        <span class="pain-badge" id="badge-peito" style="background:#e8f4fd;color:#4a7fa5">0/10</span>
+      </div>
+      <div class="pain-nums" id="nums-peito"></div>
+
+      <div class="pain-row">
+        <span class="pain-label">🦴 Dor nas Costas</span>
+        <span class="pain-badge" id="badge-costas" style="background:#e8f4fd;color:#4a7fa5">0/10</span>
+      </div>
+      <div class="pain-nums" id="nums-costas"></div>
+    </div>
+
+    <!-- Respiração -->
+    <div class="card">
+      <div class="card-label">🫁 Respiração</div>
+      <div class="chip-group" id="grp-respiracao">
+        <button class="chip chip-sm" onclick="selectChip('respiracao','Normal',this)">😊 Normal</button>
+        <button class="chip chip-sm" onclick="selectChip('respiracao','Superficial',this)">😐 Superficial</button>
+        <button class="chip chip-sm" onclick="selectChip('respiracao','Difícil',this)">😮‍💨 Difícil</button>
+        <button class="chip chip-sm" onclick="selectChip('respiracao','Falta de ar',this)">😰 Falta de ar</button>
+        <button class="chip chip-sm" onclick="selectChip('respiracao','Com chiado',this)">🌬️ Com chiado</button>
+      </div>
+    </div>
+
+    <!-- Obs -->
+    <div class="card">
+      <div class="card-label">📝 Observações (opcional)</div>
+      <textarea class="obs-input" id="obs-input" rows="3" placeholder="Anotações adicionais..."></textarea>
+    </div>
+
+    <button class="save-btn disabled" id="save-btn" onclick="saveRecord()">💾 Salvar Registro</button>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="view-history" class="hidden">
+    <div id="history-list"></div>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'acompanhamento_saude_v1';
+let form = { situacao:'', posicao:'', spo2:'', dorPeito:0, dorCostas:0, respiracao:'', obs:'' };
+let records = [];
+
+try { records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch {}
+
+// Clock
+function updateClock() {
+  document.getElementById('current-time').textContent =
+    new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Tabs
+function switchTab(tab) {
+  document.getElementById('view-form').classList.toggle('hidden', tab !== 'form');
+  document.getElementById('view-history').classList.toggle('hidden', tab !== 'history');
+  document.getElementById('tab-form').className = 'tab ' + (tab==='form'?'active':'inactive');
+  document.getElementById('tab-hist').className = 'tab ' + (tab==='history'?'active':'inactive');
+  if (tab === 'history') renderHistory();
+}
+
+// Chips
+function selectChip(field, value, el) {
+  form[field] = value;
+  const grp = el.closest('.chip-group');
+  grp.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  checkValid();
+}
+
+// SpO2
+function spo2Color(v) {
+  const n = parseInt(v);
+  if (!n) return '#4a7fa5';
+  if (n >= 95) return '#27ae60';
+  if (n >= 90) return '#f39c12';
+  return '#e74c3c';
+}
+function updateSpo2(v) {
+  form.spo2 = v;
+  const c = spo2Color(v);
+  document.getElementById('spo2-input').style.color = c;
+  document.getElementById('spo2-pct').style.color = c;
+  const st = document.getElementById('spo2-status');
+  if (v) {
+    st.classList.remove('hidden');
+    const n = parseInt(v);
+    st.style.color = c;
+    st.textContent = n >= 95 ? '✅ Normal' : n >= 90 ? '⚠️ Atenção' : '🚨 Crítico';
+  } else {
+    st.classList.add('hidden');
+  }
+  checkValid();
+}
+
+// Pain buttons
+function painColor(n) {
+  if (n === 0) return 'active-0';
+  if (n <= 3) return 'active-green';
+  if (n <= 6) return 'active-yellow';
+  return 'active-red';
+}
+function painBadgeStyle(n) {
+  if (n === 0) return 'background:#e8f4fd;color:#4a7fa5';
+  if (n <= 3) return 'background:#d4f0e0;color:#2d7a4f';
+  if (n <= 6) return 'background:#fff3cd;color:#856404';
+  return 'background:#fde8e8;color:#c0392b';
+}
+function buildPainNums(containerId, field, badgeId) {
+  const cont = document.getElementById(containerId);
+  cont.innerHTML = '';
+  for (let i = 0; i <= 10; i++) {
+    const b = document.createElement('button');
+    b.className = 'pain-btn' + (form[field] === i ? ' ' + painColor(i) : '');
+    b.textContent = i;
+    b.onclick = () => {
+      form[field] = i;
+      buildPainNums(containerId, field, badgeId);
+      const badge = document.getElementById(badgeId);
+      badge.textContent = i + '/10';
+      badge.style.cssText = painBadgeStyle(i);
+    };
+    cont.appendChild(b);
+  }
+}
+buildPainNums('nums-peito','dorPeito','badge-peito');
+buildPainNums('nums-costas','dorCostas','badge-costas');
+
+// Validate
+function checkValid() {
+  const ok = form.situacao && form.posicao && form.spo2 && form.respiracao;
+  const btn = document.getElementById('save-btn');
+  btn.className = 'save-btn ' + (ok ? 'ready' : 'disabled');
+  btn.disabled = !ok;
+}
+
+// Save
+function saveRecord() {
+  if (!form.situacao || !form.posicao || !form.spo2 || !form.respiracao) return;
+  form.obs = document.getElementById('obs-input').value;
+  const rec = { ...form, hora: new Date().toISOString(), id: Date.now() };
+  records.unshift(rec);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch {}
+  updateCount();
+  // Reset
+  form = { situacao:'', posicao:'', spo2:'', dorPeito:0, dorCostas:0, respiracao:'', obs:'' };
+  document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+  document.getElementById('spo2-input').value = '';
+  document.getElementById('obs-input').value = '';
+  updateSpo2('');
+  buildPainNums('nums-peito','dorPeito','badge-peito');
+  buildPainNums('nums-costas','dorCostas','badge-costas');
+  document.getElementById('badge-peito').textContent = '0/10';
+  document.getElementById('badge-peito').style.cssText = painBadgeStyle(0);
+  document.getElementById('badge-costas').textContent = '0/10';
+  document.getElementById('badge-costas').style.cssText = painBadgeStyle(0);
+  checkValid();
+  const btn = document.getElementById('save-btn');
+  btn.textContent = '✅ Salvo!';
+  setTimeout(() => { btn.textContent = '💾 Salvar Registro'; }, 2000);
+}
+
+// Count label
+function updateCount() {
+  const n = records.length;
+  document.getElementById('count-label').textContent = n + ' registro' + (n !== 1 ? 's' : '') + ' salvo' + (n !== 1 ? 's' : '');
+}
+updateCount();
+
+// Format date
+function fmtDate(iso) {
+  return new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+}
+
+// Render history
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  if (records.length === 0) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">📋</div>Nenhum registro ainda.<br><span style="font-size:13px">Adicione o primeiro na aba "Novo Registro".</span></div>';
+    return;
+  }
+  list.innerHTML = records.map(r => `
+    <div class="rec-card">
+      <div class="rec-header">
+        <div>
+          <div class="rec-time">🕐 ${fmtDate(r.hora)}</div>
+          <div class="rec-tags">
+            ${r.situacao ? `<span class="tag tag-blue">${r.situacao==='Repouso'?'🛌':'🚶'} ${r.situacao}</span>` : ''}
+            ${r.posicao ? `<span class="tag tag-purple">${r.posicao==='Sentada'?'🪑':'🛏️'} ${r.posicao}</span>` : ''}
+          </div>
+        </div>
+        <button class="del-btn" onclick="deleteRecord(${r.id})">✕</button>
+      </div>
+      <div class="metrics">
+        <div class="metric metric-blue">
+          <div class="metric-lbl">SpO₂</div>
+          <div class="metric-val" style="color:${spo2Color(r.spo2)}">${r.spo2}%</div>
+        </div>
+        <div class="metric metric-blue">
+          <div class="metric-lbl">Respiração</div>
+          <div class="metric-val-sm">🫁 ${r.respiracao}</div>
+        </div>
+      </div>
+      <div class="metrics">
+        <div class="metric metric-red">
+          <div class="metric-lbl">Dor Peito</div>
+          <div class="metric-val" style="color:${r.dorPeito<=3?'#27ae60':r.dorPeito<=6?'#f39c12':'#e74c3c'}">${r.dorPeito}/10</div>
+        </div>
+        <div class="metric metric-red">
+          <div class="metric-lbl">Dor Costas</div>
+          <div class="metric-val" style="color:${r.dorCostas<=3?'#27ae60':r.dorCostas<=6?'#f39c12':'#e74c3c'}">${r.dorCostas}/10</div>
+        </div>
+      </div>
+      ${r.obs ? `<div class="obs-display">📝 ${r.obs}</div>` : ''}
+    </div>
+  `).join('') + `
+    <button class="clear-btn" onclick="clearAll()">🗑️ Apagar todos os registros</button>
+  `;
+}
+
+function deleteRecord(id) {
+  records = records.filter(r => r.id !== id);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch {}
+  updateCount();
+  renderHistory();
+}
+
+function clearAll() {
+  if (confirm('Apagar TODOS os registros?')) {
+    records = [];
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    updateCount();
+    renderHistory();
+  }
+}
+</script>
+</body>
+</html>
